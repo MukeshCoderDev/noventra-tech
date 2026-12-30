@@ -1,0 +1,30 @@
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.egg-info/
+
+# Node
+**/node_modules/
+**/.next/
+**/out/
+**/coverage/
+**/.pnp/
+
+# Local application data
+**/.data/
+**/uploads/
+
+# Build and editor artifacts
+**/dist/
+**/build/
+.DS_Store
+*.pem
+*.log

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noventra-forms"
+version = "2.0.0"
+description = "Noventra website backend — receives form submissions and e-mails them to the team (Django)"
+requires-python = ">=3.12"
+dependencies = [
+  "Django>=6.1,<7",
+  "djangorestframework>=3.16,<4",
+  "django-environ>=0.11",
+  "gunicorn>=22",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+dev = [
+  "pytest>=8",
+  "pytest-django>=4.9",
+  "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["noventra*", "config*"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+filterwarnings = ["error::DeprecationWarning:noventra.*", "error::DeprecationWarning:config.*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["B008", "UP017"]
+
+[tool.ruff.lint.per-file-ignores]
+# Settings modules build on `from .base import *` (the usual Django pattern).
+"config/settings/*.py" = ["F401", "F403", "F405"]

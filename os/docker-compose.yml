@@ -1,0 +1,60 @@
+# Noventra platform — local / single-host stack (two services, no database server).
+#
+#   cp .env.example .env                 # then fill in the REQUIRED values
+#   docker compose up --build            # API only
+#   docker compose --profile site up --build   # … and the Next.js website, wired to the API
+#
+# API:      http://localhost:8000/api/v1/health/ready/   (health)
+# Admin:    http://localhost:8000/admin/                 (everything the site has sent)
+# Website:  http://localhost:3000/                       (profile "site")
+#
+# Data (SQLite database + uploaded résumés) lives in the `data` volume.
+# Point DATABASE_URL at a managed Postgres if you later outgrow SQLite.
+name: noventra-platform
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Inside compose the website reaches the API by service name.
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,api}
+    ports:
+      - "8000:8000"
+    volumes:
+      - data:/app/.data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/v1/health/ready/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  # Next.js website (../web). Optional: enabled with `--profile site`. Submissions are
+  # delivered to the API's webhook over the compose network; the token is shared via .env.
+  site:
+    profiles: ["site"]
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+      args:
+        # Baked into the website build; must match the address visitors use.
+        NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    environment:
+      FORMS_WEBHOOK_URL: http://api:8000/api/v1/integrations/forms/
+      FORMS_WEBHOOK_TOKEN: ${FORMS_WEBHOOK_TOKEN:?set FORMS_WEBHOOK_TOKEN in .env}
+      IP_HASH_SALT: ${IP_HASH_SALT:?set IP_HASH_SALT in .env}
+      NEXT_PUBLIC_SITE_URL: ${SITE_URL:-http://localhost:3000}
+      # 0 = reached directly on the published port (no proxy); 1 behind a load balancer.
+      TRUSTED_PROXY_HOPS: ${SITE_TRUSTED_PROXY_HOPS:-0}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  data:

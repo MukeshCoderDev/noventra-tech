@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+
+# Local data: SQLite database and uploaded résumés
+.data/
+
+# Environment (keep the template)
+.env
+!.env.example

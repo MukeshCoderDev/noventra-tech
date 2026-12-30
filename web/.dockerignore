@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.data
+cache
+coverage
+tests
+.env
+.env*.local
+*.log
+.git
