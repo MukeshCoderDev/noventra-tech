@@ -61,6 +61,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     # Request id + client IP first, so every downstream log line is correlated.
     "noventra.submissions.middleware.RequestContextMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -111,6 +112,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 MAX_UPLOAD_BYTES = env("MAX_UPLOAD_BYTES")
 ALLOWED_UPLOAD_EXTENSIONS = ("pdf", "docx", "doc")
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # ------------------------------------------------------------------ REST framework
 REST_FRAMEWORK = {
