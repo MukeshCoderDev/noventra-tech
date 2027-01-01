@@ -61,6 +61,16 @@ export default function ContactPage() {
             <p className="m-0 mt-8 max-w-[420px] font-mono text-[11.5px] leading-relaxed text-ink-3">
               Company correspondence is handled through this enquiry process. Privacy requests and security reports are routed to the right owner — choose the matching topic below.
             </p>
+                        <p className="m-0 mt-4 max-w-[420px] font-mono text-[11.5px] leading-relaxed text-ink-3">
+              Prefer direct email? Write to{" "}
+              <a
+                href="mailto:NoventraTechnology@proton.me"
+                className="underline decoration-rule underline-offset-4 transition-colors hover:decoration-ink-2"
+              >
+                NoventraTechnology@proton.me
+              </a>
+              . Every message is read by a human and answered within two working days.
+            </p>
           </Reveal>
           <Reveal className="col-span-12 mt-10 md:col-span-7 md:col-start-6 md:mt-0">
             <ContactForm />
